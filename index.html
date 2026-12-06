@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Şantiye Eksik Takibi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1>Şantiye Eksik Takibi</h1>
+        <span class="save-badge" id="saveStatus" aria-live="polite">Kaydedildi</span>
+      </div>
+      <div class="stats" id="statsBar">
+        <span class="stat">Toplam: <strong id="statTotal">0</strong></span>
+        <span class="stat stat-warn">Engelli: <strong id="statBlocked">0</strong></span>
+        <span class="stat stat-ok">Tamamlanan: <strong id="statDone">0</strong></span>
+      </div>
+    </header>
+
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Ara (isim, kısım, blok, kat, engel...)"
+          autocomplete="off"
+        />
+        <div class="filters" role="group" aria-label="Filtreler">
+          <button type="button" class="filter-btn active" data-filter="all">Tümü</button>
+          <button type="button" class="filter-btn" data-filter="blocked">Engelli</button>
+          <button type="button" class="filter-btn" data-filter="missing">Malzeme / Proje Eksik</button>
+          <button type="button" class="filter-btn" data-filter="open">Devam Eden</button>
+          <button type="button" class="filter-btn" data-filter="done">Tamamlanan</button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <button type="button" class="btn btn-primary" id="addRowBtn">+ Yeni Satır</button>
+        <button type="button" class="btn" id="exportCsvBtn" title="Excel'de açılabilir CSV olarak indir">Excel İndir</button>
+        <button type="button" class="btn" id="printBtn" title="Yazdır">Yazdır</button>
+      </div>
+    </section>
+
+    <main class="sheet-wrap">
+      <table class="sheet" id="defectTable">
+        <thead>
+          <tr>
+            <th class="col-no">No</th>
+            <th class="col-name">İsim / Eksik Tanımı</th>
+            <th class="col-part">İlgili Kısım</th>
+            <th class="col-block">Blok</th>
+            <th class="col-floor">Kat</th>
+            <th class="col-yn">Malzeme Var mı?</th>
+            <th class="col-yn">Proje Hazır mı?</th>
+            <th class="col-yn">Engel Var mı?</th>
+            <th class="col-status">Durum</th>
+            <th class="col-actions" aria-label="İşlem"></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+
+      <div class="empty-state" id="emptyState" hidden>
+        Filtreye uyan kayıt bulunamadı.
+      </div>
+    </main>
+
+    <footer class="footer-bar">
+      <span class="hint">
+        İpucu: Excel gibi doğrudan hücrelere tıklayıp yazabilirsiniz. <strong>Tab</strong> ile yan hücreye, <strong>Enter</strong> ile alt satıra geçebilirsiniz.
+      </span>
+      <button type="button" class="link-btn" id="clearAllBtn">Tümünü Temizle</button>
+    </footer>
+  </div>
+
+  <!-- Kısım önerileri (serbest yazıma açık) -->
+  <datalist id="partSuggestions">
+    <option value="Elektrik"></option>
+    <option value="Mekanik"></option>
+    <option value="Kaba İnşaat"></option>
+    <option value="İnce İşler"></option>
+    <option value="Boya / Sıva"></option>
+    <option value="Seramik / Kaplama"></option>
+    <option value="Doğrama / Kapı"></option>
+    <option value="Cephe"></option>
+    <option value="Peyzaj"></option>
+  </datalist>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
