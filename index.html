@@ -2,7 +2,10 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f7f9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Eksik Takip" />
   <title>Şantiye Eksik Takibi</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -29,15 +32,17 @@
           placeholder="Ara (isim, sistem, blok, kat, engel...)"
           autocomplete="off"
         />
-        <select id="filterBlock" class="filter-select" aria-label="Blok filtresi">
-          <option value="">Tüm Bloklar</option>
-        </select>
-        <select id="filterFloor" class="filter-select" aria-label="Kat filtresi">
-          <option value="">Tüm Katlar</option>
-        </select>
-        <select id="filterPart" class="filter-select" aria-label="Sistem / Kısım filtresi">
-          <option value="">Tüm Sistemler</option>
-        </select>
+        <div class="dropdown-filters">
+          <select id="filterBlock" class="filter-select" aria-label="Blok filtresi">
+            <option value="">Tüm Bloklar</option>
+          </select>
+          <select id="filterFloor" class="filter-select" aria-label="Kat filtresi">
+            <option value="">Tüm Katlar</option>
+          </select>
+          <select id="filterPart" class="filter-select" aria-label="Sistem / Kısım filtresi">
+            <option value="">Tüm Sistemler</option>
+          </select>
+        </div>
         <div class="filters" role="group" aria-label="Durum filtreleri">
           <button type="button" class="filter-btn active" data-filter="all">Tümü</button>
           <button type="button" class="filter-btn" data-filter="blocked">Engelli</button>
@@ -135,6 +140,8 @@
     <option value="İnce İşler"></option>
     <option value="Kaba İnşaat"></option>
   </datalist>
+
+  <button type="button" class="mobile-fab" id="mobileFabBtn" aria-label="Yeni eksik ekle">+ Yeni Eksik</button>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
