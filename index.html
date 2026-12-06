@@ -26,16 +26,26 @@
           type="search"
           id="searchInput"
           class="search-input"
-          placeholder="Ara (isim, kısım, blok, kat, engel...)"
+          placeholder="Ara (isim, sistem, blok, kat, engel...)"
           autocomplete="off"
         />
-        <div class="filters" role="group" aria-label="Filtreler">
+        <select id="filterBlock" class="filter-select" aria-label="Blok filtresi">
+          <option value="">Tüm Bloklar</option>
+        </select>
+        <select id="filterFloor" class="filter-select" aria-label="Kat filtresi">
+          <option value="">Tüm Katlar</option>
+        </select>
+        <select id="filterPart" class="filter-select" aria-label="Sistem / Kısım filtresi">
+          <option value="">Tüm Sistemler</option>
+        </select>
+        <div class="filters" role="group" aria-label="Durum filtreleri">
           <button type="button" class="filter-btn active" data-filter="all">Tümü</button>
           <button type="button" class="filter-btn" data-filter="blocked">Engelli</button>
           <button type="button" class="filter-btn" data-filter="missing">Malzeme / Proje Eksik</button>
           <button type="button" class="filter-btn" data-filter="open">Devam Eden</button>
           <button type="button" class="filter-btn" data-filter="done">Tamamlanan</button>
         </div>
+        <button type="button" class="btn btn-ghost" id="resetFiltersBtn" hidden>Filtreyi Sıfırla</button>
       </div>
 
       <div class="toolbar-right">
@@ -51,7 +61,7 @@
           <tr>
             <th class="col-no">No</th>
             <th class="col-name">İsim / Eksik Tanımı</th>
-            <th class="col-part">İlgili Kısım</th>
+            <th class="col-part">İlgili Kısım / Sistem</th>
             <th class="col-block">Blok</th>
             <th class="col-floor">Kat</th>
             <th class="col-yn">Malzeme Var mı?</th>
@@ -77,7 +87,34 @@
     </footer>
   </div>
 
-  <!-- Kısım önerileri (serbest yazıma açık) -->
+  <!-- Blok, Kat ve Sistem önerileri (elle serbest yazıma açık) -->
+  <datalist id="blockSuggestions">
+    <option value="B"></option>
+    <option value="C"></option>
+    <option value="D"></option>
+    <option value="Hepsi"></option>
+  </datalist>
+
+  <datalist id="floorSuggestions">
+    <option value="1"></option>
+    <option value="2"></option>
+    <option value="3"></option>
+    <option value="4"></option>
+    <option value="5"></option>
+    <option value="6"></option>
+    <option value="7"></option>
+    <option value="8"></option>
+    <option value="9"></option>
+    <option value="10"></option>
+    <option value="11"></option>
+    <option value="Zemin"></option>
+    <option value="B1"></option>
+    <option value="B2"></option>
+    <option value="B3"></option>
+    <option value="B4"></option>
+    <option value="B5"></option>
+  </datalist>
+
   <datalist id="partSuggestions">
     <option value="Elektrik"></option>
     <option value="Mekanik"></option>
