@@ -101,6 +101,7 @@ const filterFloor = document.getElementById("filterFloor");
 const filterPart = document.getElementById("filterPart");
 const resetFiltersBtn = document.getElementById("resetFiltersBtn");
 const addRowBtn = document.getElementById("addRowBtn");
+const mobileFabBtn = document.getElementById("mobileFabBtn");
 const importExcelBtn = document.getElementById("importExcelBtn");
 const importExcelInput = document.getElementById("importExcelInput");
 const exportCsvBtn = document.getElementById("exportCsvBtn");
@@ -614,37 +615,47 @@ function render(preserveFocus = false) {
     tr.className = "main-row";
     tr.dataset.id = row.id;
     if (blocked) tr.classList.add("is-blocked");
+    if (row.hasBlocker === "var") tr.classList.add("has-subrow");
     if (row.done) tr.classList.add("is-done");
 
     // 1. No
     const tdNo = document.createElement("td");
-    tdNo.className = "cell-no";
+    tdNo.className = "cell-no td-no";
     tdNo.textContent = String(num);
     tr.appendChild(tdNo);
 
     // 2. İsim / Eksik Tanımı
     const tdName = document.createElement("td");
+    tdName.className = "td-name";
+    tdName.dataset.label = "Eksik Tanımı";
     tdName.appendChild(buildTextInput(row, "name", "Eksik açıklaması yazın..."));
     tr.appendChild(tdName);
 
     // 3. İlgili Kısım / Sistem
     const tdPart = document.createElement("td");
+    tdPart.className = "td-part";
+    tdPart.dataset.label = "Sistem / Kısım";
     tdPart.appendChild(buildTextInput(row, "part", "Kablo, Tava, Montaj...", "partSuggestions"));
     tr.appendChild(tdPart);
 
     // 4. Blok
     const tdBlock = document.createElement("td");
+    tdBlock.className = "td-block";
+    tdBlock.dataset.label = "Blok";
     tdBlock.appendChild(buildTextInput(row, "block", "B / C / D", "blockSuggestions"));
     tr.appendChild(tdBlock);
 
     // 5. Kat
     const tdFloor = document.createElement("td");
+    tdFloor.className = "td-floor";
+    tdFloor.dataset.label = "Kat";
     tdFloor.appendChild(buildTextInput(row, "floor", "Kat / B1-B5", "floorSuggestions"));
     tr.appendChild(tdFloor);
 
     // 6. Malzeme Var mı?
     const tdMat = document.createElement("td");
-    tdMat.className = "cell-center";
+    tdMat.className = "cell-center td-mat";
+    tdMat.dataset.label = "Malzeme";
     tdMat.appendChild(
       buildSelect(row, "hasMaterial", [
         ["", "Seç"],
@@ -656,7 +667,8 @@ function render(preserveFocus = false) {
 
     // 7. Proje Hazır mı?
     const tdProj = document.createElement("td");
-    tdProj.className = "cell-center";
+    tdProj.className = "cell-center td-proj";
+    tdProj.dataset.label = "Proje";
     tdProj.appendChild(
       buildSelect(row, "projectReady", [
         ["", "Seç"],
@@ -668,7 +680,8 @@ function render(preserveFocus = false) {
 
     // 8. Engel Var mı?
     const tdBlocker = document.createElement("td");
-    tdBlocker.className = "cell-center";
+    tdBlocker.className = "cell-center td-blocker";
+    tdBlocker.dataset.label = "Engel";
     tdBlocker.appendChild(
       buildSelect(row, "hasBlocker", [
         ["yok", "Yok"],
@@ -679,7 +692,7 @@ function render(preserveFocus = false) {
 
     // 9. Durum
     const tdStatus = document.createElement("td");
-    tdStatus.className = "cell-center";
+    tdStatus.className = "cell-center td-status";
 
     if (blocked) {
       const tag = document.createElement("span");
@@ -708,7 +721,7 @@ function render(preserveFocus = false) {
 
     // 10. Sil
     const tdAct = document.createElement("td");
-    tdAct.className = "cell-center";
+    tdAct.className = "cell-center td-actions";
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "del-btn";
@@ -1159,6 +1172,13 @@ function startCloudSync() {
 /* ==================== EVENT LISTENERS ==================== */
 
 addRowBtn.addEventListener("click", () => addRow(true));
+if (mobileFabBtn) {
+  mobileFabBtn.addEventListener("click", () => {
+    addRow(true);
+    const lastRow = tableBody.querySelector("tr.main-row:last-of-type");
+    if (lastRow) lastRow.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
 
 importExcelBtn.addEventListener("click", () => importExcelInput.click());
 importExcelInput.addEventListener("change", (e) => {
