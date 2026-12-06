@@ -158,7 +158,8 @@ html, body {
 }
 
 .toolbar-left,
-.toolbar-right {
+.toolbar-right,
+.dropdown-filters {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -655,6 +656,370 @@ html, body {
   transform: translateY(0);
 }
 
+/* Mobile floating action button (hidden on desktop) */
+.mobile-fab {
+  display: none;
+}
+
+/* ==================== MOBILE CARD VIEW (<= 768px) ==================== */
+/* Desktop Excel table (> 768px) stays 100% unchanged */
+@media (max-width: 768px) {
+  .app {
+    padding: 12px 12px 92px;
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .topbar-left {
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .topbar h1 {
+    font-size: 18px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .stat {
+    text-align: center;
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .toolbar-left {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .dropdown-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .filter-select {
+    width: 100%;
+    max-width: none;
+    height: 38px;
+    font-size: 13px;
+    padding: 0 6px;
+  }
+
+  .filters {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filter-btn {
+    padding: 8px 12px;
+    font-size: 13px;
+    flex: 0 0 auto;
+  }
+
+  .toolbar-right {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  #addRowBtn {
+    display: none;
+  }
+
+  .toolbar-right .btn {
+    height: 38px;
+    padding: 0 8px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  /* Transform table rows into clean mobile cards */
+  .sheet-wrap {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .sheet {
+    min-width: 0;
+    display: block;
+  }
+
+  .sheet thead {
+    display: none;
+  }
+
+  .sheet tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sheet tbody tr.main-row {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 8px 6px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+
+  .sheet tbody tr.main-row.is-blocked {
+    background: var(--warn-row);
+    border-color: var(--warn-border);
+    box-shadow: inset 3px 0 0 var(--warn-accent);
+  }
+
+  .sheet tbody tr.main-row.is-blocked td:first-child {
+    box-shadow: none;
+  }
+
+  .sheet tbody tr.main-row.has-subrow {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: 0;
+    margin-bottom: -10px;
+  }
+
+  .sheet tbody tr.main-row.is-done {
+    background: #f8fafc;
+  }
+
+  .sheet tbody tr.main-row td {
+    display: block;
+    border: 0;
+    padding: 0 !important;
+    background: transparent !important;
+    text-align: left;
+  }
+
+  /* Row 1: Card header (#No | Status | Delete) */
+  .sheet tbody tr.main-row td.td-no {
+    grid-column: 1 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .sheet tbody tr.main-row td.td-no::before {
+    content: "#";
+  }
+
+  .sheet tbody tr.main-row td.td-status {
+    grid-column: 3 / 11;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .sheet tbody tr.main-row td.td-actions {
+    grid-column: 11 / 13;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .del-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
+  }
+
+  /* Field labels on mobile */
+  .sheet tbody tr.main-row td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 3px;
+  }
+
+  /* Row 2: Defect description */
+  .sheet tbody tr.main-row td.td-name {
+    grid-column: 1 / 13;
+  }
+
+  /* Row 3: System (50%) | Block (25%) | Floor (25%) */
+  .sheet tbody tr.main-row td.td-part {
+    grid-column: 1 / 7;
+  }
+
+  .sheet tbody tr.main-row td.td-block {
+    grid-column: 7 / 10;
+  }
+
+  .sheet tbody tr.main-row td.td-floor {
+    grid-column: 10 / 13;
+  }
+
+  /* Row 4: Material | Project | Blocker */
+  .sheet tbody tr.main-row td.td-mat {
+    grid-column: 1 / 5;
+  }
+
+  .sheet tbody tr.main-row td.td-proj {
+    grid-column: 5 / 9;
+  }
+
+  .sheet tbody tr.main-row td.td-blocker {
+    grid-column: 9 / 13;
+  }
+
+  /* Touch-friendly inputs (16px avoids iOS Safari zoom) */
+  .sheet tbody tr.main-row .cell-input {
+    height: 40px;
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #ffffff;
+    font-size: 16px;
+  }
+
+  .sheet tbody tr.main-row td.td-name .cell-input {
+    font-weight: 500;
+  }
+
+  .sheet tbody tr.main-row .yn-select {
+    height: 38px;
+    font-size: 14px;
+    border-radius: 6px;
+  }
+
+  .status-label {
+    font-size: 13.5px;
+    gap: 6px;
+  }
+
+  .status-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Blocker sub-row attached smoothly to parent card */
+  .sheet tbody tr.blocker-subrow {
+    display: block;
+    border: 1px solid var(--warn-border);
+    border-top: 1px dashed var(--warn-border);
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+  }
+
+  .sheet tbody tr.blocker-subrow.is-resolved {
+    border-color: var(--ok-border);
+    border-top-color: var(--ok-border);
+  }
+
+  .sheet tbody tr.blocker-subrow td {
+    display: block;
+    border: 0;
+    padding: 10px;
+  }
+
+  .blocker-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .blocker-input {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .blocker-resolve-label {
+    justify-content: center;
+    padding: 9px 12px;
+    font-size: 13.5px;
+  }
+
+  .blocker-resolve-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+  }
+
+  .sheet tbody tr.quick-add-row {
+    display: none;
+  }
+
+  .footer-bar .hint {
+    display: none;
+  }
+
+  .footer-bar {
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  .mobile-fab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    height: 48px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--focus);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    cursor: pointer;
+    z-index: 90;
+  }
+
+  .mobile-fab:active {
+    transform: scale(0.97);
+  }
+
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: 74px;
+    text-align: center;
+  }
+}
+
 /* Print view */
 @media print {
   body {
@@ -670,6 +1035,7 @@ html, body {
   .col-actions,
   .del-btn,
   .save-badge,
+  .mobile-fab,
   .toast {
     display: none !important;
   }
