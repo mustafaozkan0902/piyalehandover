@@ -1,13 +1,20 @@
 (() => {
   const STORAGE_KEY = "santiye_eksik_takip_v1";
 
+  const PRESET_BLOCKS = ["B", "C", "D", "Hepsi"];
+  const PRESET_FLOORS = [
+    "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11",
+    "Zemin",
+    "B1", "B2", "B3", "B4", "B5",
+  ];
+
   const DEFAULT_ROWS = [
     {
       id: "r1",
       name: "Daire 12 salon priz ve anahtar montajı",
       part: "Elektrik",
-      block: "A Blok",
-      floor: "3. Kat",
+      block: "B",
+      floor: "3",
       hasMaterial: "var",
       projectReady: "evet",
       hasBlocker: "var",
@@ -19,8 +26,8 @@
       id: "r2",
       name: "Yangın dolabı bağlantısı ve basınç testi",
       part: "Mekanik",
-      block: "B Blok",
-      floor: "1. Kat",
+      block: "C",
+      floor: "B1",
       hasMaterial: "yok",
       projectReady: "evet",
       hasBlocker: "yok",
@@ -32,7 +39,7 @@
       id: "r3",
       name: "Merdiven korkuluğu kaynak kontrolü",
       part: "İnce İşler",
-      block: "A Blok",
+      block: "D",
       floor: "Zemin",
       hasMaterial: "var",
       projectReady: "evet",
@@ -45,12 +52,19 @@
 
   let rows = loadRows();
   let activeFilter = "all";
+  let selectedBlock = "";
+  let selectedFloor = "";
+  let selectedPart = "";
   let searchQuery = "";
   let toastTimer = null;
 
   const tableBody = document.getElementById("tableBody");
   const emptyState = document.getElementById("emptyState");
   const searchInput = document.getElementById("searchInput");
+  const filterBlock = document.getElementById("filterBlock");
+  const filterFloor = document.getElementById("filterFloor");
+  const filterPart = document.getElementById("filterPart");
+  const resetFiltersBtn = document.getElementById("resetFiltersBtn");
   const addRowBtn = document.getElementById("addRowBtn");
   const exportCsvBtn = document.getElementById("exportCsvBtn");
   const printBtn = document.getElementById("printBtn");
@@ -64,6 +78,20 @@
 
   function uid() {
     return "r_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+  }
+
+  function norm(val) {
+    return String(val || "").trim().toLocaleLowerCase("tr-TR");
+  }
+
+  function hasAnyFilter() {
+    return (
+      activeFilter !== "all" ||
+      Boolean(searchQuery) ||
+      Boolean(selectedBlock) ||
+      Boolean(selectedFloor) ||
+      Boolean(selectedPart)
+    );
   }
 
   function loadRows() {
@@ -103,15 +131,94 @@
   }
 
   function updateStats() {
-    const total = rows.length;
-    const blocked = rows.filter((r) => isActivelyBlocked(r) && !r.done).length;
-    const done = rows.filter((r) => r.done).length;
-    statTotal.textContent = String(total);
+    const visible = rows.filter(matchesFilter);
+    const total = visible.length;
+    const blocked = visible.filter((r) => isActivelyBlocked(r) && !r.done).length;
+    const done = visible.filter((r) => r.done).length;
+    statTotal.textContent = hasAnyFilter() ? `${total} / ${rows.length}` : String(total);
     statBlocked.textContent = String(blocked);
     statDone.textContent = String(done);
   }
 
+  function collectUniqueValues(field, presets = []) {
+    const map = new Map();
+    presets.forEach((p) => {
+      map.set(norm(p), p);
+    });
+    const extras = [];
+    rows.forEach((r) => {
+      const trimmed = String(r[field] || "").trim();
+      if (!trimmed) return;
+      const key = norm(trimmed);
+      if (!map.has(key)) {
+        map.set(key, trimmed);
+        extras.push(trimmed);
+      }
+    });
+    extras.sort((a, b) =>
+      a.localeCompare(b, "tr-TR", { numeric: true, sensitivity: "base" })
+    );
+    return presets.length > 0 ? [...presets, ...extras] : extras;
+  }
+
+  function populateDropdown(selectEl, defaultLabel, values, currentVal) {
+    selectEl.innerHTML = "";
+    const defOpt = document.createElement("option");
+    defOpt.value = "";
+    defOpt.textContent = defaultLabel;
+    selectEl.appendChild(defOpt);
+
+    let matched = "";
+    values.forEach((v) => {
+      const opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      if (currentVal && norm(v) === norm(currentVal)) {
+        opt.selected = true;
+        matched = v;
+      }
+      selectEl.appendChild(opt);
+    });
+
+    selectEl.classList.toggle("has-value", Boolean(matched));
+    return matched;
+  }
+
+  function refreshFilterDropdowns() {
+    selectedBlock = populateDropdown(
+      filterBlock,
+      "Tüm Bloklar",
+      collectUniqueValues("block", PRESET_BLOCKS),
+      selectedBlock
+    );
+    selectedFloor = populateDropdown(
+      filterFloor,
+      "Tüm Katlar",
+      collectUniqueValues("floor", PRESET_FLOORS),
+      selectedFloor
+    );
+    selectedPart = populateDropdown(
+      filterPart,
+      "Tüm Sistemler",
+      collectUniqueValues("part"),
+      selectedPart
+    );
+    resetFiltersBtn.hidden = !hasAnyFilter();
+  }
+
   function matchesFilter(row) {
+    if (selectedBlock && norm(row.block) !== norm(selectedBlock)) {
+      return false;
+    }
+
+    if (selectedFloor && norm(row.floor) !== norm(selectedFloor)) {
+      return false;
+    }
+
+    if (selectedPart && norm(row.part) !== norm(selectedPart)) {
+      return false;
+    }
+
     if (activeFilter === "blocked") {
       if (!isActivelyBlocked(row)) return false;
     } else if (activeFilter === "missing") {
@@ -123,7 +230,7 @@
     }
 
     if (searchQuery) {
-      const q = searchQuery.toLocaleLowerCase("tr-TR");
+      const q = norm(searchQuery);
       const hay = [
         row.name,
         row.part,
@@ -143,9 +250,9 @@
     return {
       id: uid(),
       name: "",
-      part: "",
-      block: "",
-      floor: "",
+      part: selectedPart || "",
+      block: selectedBlock || "",
+      floor: selectedFloor || "",
       hasMaterial: "",
       projectReady: "",
       hasBlocker: "yok",
@@ -251,6 +358,9 @@
 
     input.addEventListener("input", () => {
       row[field] = input.value;
+      if (field === "block" || field === "floor" || field === "part") {
+        refreshFilterDropdowns();
+      }
       saveRows();
     });
 
@@ -273,6 +383,7 @@
   }
 
   function render() {
+    refreshFilterDropdowns();
     tableBody.innerHTML = "";
     const filtered = rows
       .map((row, index) => ({ row, num: index + 1 }))
@@ -308,12 +419,12 @@
 
       // 4. Blok
       const tdBlock = document.createElement("td");
-      tdBlock.appendChild(buildTextInput(row, "block", "A Blok"));
+      tdBlock.appendChild(buildTextInput(row, "block", "B / C / D", "blockSuggestions"));
       tr.appendChild(tdBlock);
 
       // 5. Kat
       const tdFloor = document.createElement("td");
-      tdFloor.appendChild(buildTextInput(row, "floor", "2. Kat"));
+      tdFloor.appendChild(buildTextInput(row, "floor", "Kat / B1-B5", "floorSuggestions"));
       tr.appendChild(tdFloor);
 
       // 6. Malzeme Var mı?
@@ -472,7 +583,8 @@
   }
 
   function exportCsv() {
-    if (rows.length === 0) {
+    const list = rows.filter(matchesFilter);
+    if (list.length === 0) {
       showToast("İndirilecek kayıt yok.");
       return;
     }
@@ -480,7 +592,7 @@
     const headers = [
       "No",
       "İsim / Eksik Tanımı",
-      "İlgili Kısım",
+      "İlgili Kısım / Sistem",
       "Blok",
       "Kat",
       "Malzeme Var mı",
@@ -509,7 +621,7 @@
 
     const lines = [headers.map(escapeCsv).join(";")];
 
-    rows.forEach((r, i) => {
+    list.forEach((r, i) => {
       const blockerStatus =
         r.hasBlocker === "var"
           ? r.blockerResolved
@@ -555,7 +667,11 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast("Excel (CSV) dosyası indirildi.");
+    showToast(
+      hasAnyFilter()
+        ? `Filtrelenmiş ${list.length} kayıt Excel (CSV) olarak indirildi.`
+        : "Excel (CSV) dosyası indirildi."
+    );
   }
 
   // Event listeners
@@ -563,6 +679,31 @@
 
   searchInput.addEventListener("input", () => {
     searchQuery = searchInput.value.trim();
+    render();
+  });
+
+  filterBlock.addEventListener("change", () => {
+    selectedBlock = filterBlock.value;
+    render();
+  });
+
+  filterFloor.addEventListener("change", () => {
+    selectedFloor = filterFloor.value;
+    render();
+  });
+
+  filterPart.addEventListener("change", () => {
+    selectedPart = filterPart.value;
+    render();
+  });
+
+  resetFiltersBtn.addEventListener("click", () => {
+    selectedBlock = "";
+    selectedFloor = "";
+    selectedPart = "";
+    searchQuery = "";
+    searchInput.value = "";
+    setFilter("all");
     render();
   });
 
