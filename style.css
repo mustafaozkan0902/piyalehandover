@@ -68,8 +68,44 @@ html, body {
 }
 
 .save-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.save-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.save-badge.is-online {
+  color: var(--ok-text);
+  background: #f0fdf4;
+  border-color: var(--ok-border);
+}
+
+.save-badge.is-online::before {
+  background: #16a34a;
+}
+
+.save-badge.is-offline {
+  color: var(--warn-text);
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+}
+
+.save-badge.is-offline::before {
+  background: var(--warn-accent);
 }
 
 .stats {
