@@ -11,7 +11,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <h1>Şantiye Eksik Takibi</h1>
-        <span class="save-badge" id="saveStatus" aria-live="polite">Kaydedildi</span>
+        <span class="save-badge" id="saveStatus" aria-live="polite">Bağlanıyor...</span>
       </div>
       <div class="stats" id="statsBar">
         <span class="stat">Toplam: <strong id="statTotal">0</strong></span>
@@ -50,7 +50,9 @@
 
       <div class="toolbar-right">
         <button type="button" class="btn btn-primary" id="addRowBtn">+ Yeni Satır</button>
-        <button type="button" class="btn" id="exportCsvBtn" title="Excel'de açılabilir CSV olarak indir">Excel İndir</button>
+        <button type="button" class="btn" id="importExcelBtn" title="Excel (.xlsx, .xls, .csv) dosyasından satırları yükle">Excel Yükle</button>
+        <input type="file" id="importExcelInput" accept=".xlsx,.xls,.csv" hidden />
+        <button type="button" class="btn" id="exportCsvBtn" title="Excel (.xlsx) olarak indir">Excel İndir</button>
         <button type="button" class="btn" id="printBtn" title="Yazdır">Yazdır</button>
       </div>
     </section>
@@ -136,6 +138,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
