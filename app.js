@@ -7,12 +7,26 @@
     "Zemin",
     "B1", "B2", "B3", "B4", "B5",
   ];
+  const PRESET_PARTS = [
+    "Kablo",
+    "Tava",
+    "Montaj",
+    "Pano",
+    "Aydınlatma",
+    "Priz / Anahtar",
+    "Zayıf Akım",
+    "Yangın Algılama",
+    "Topraklama",
+    "Busbar",
+    "Boru / Altyapı",
+    "Test / Devreye Alma",
+  ];
 
   const DEFAULT_ROWS = [
     {
       id: "r1",
       name: "Daire 12 salon priz ve anahtar montajı",
-      part: "Elektrik",
+      part: "Montaj",
       block: "B",
       floor: "3",
       hasMaterial: "var",
@@ -24,8 +38,8 @@
     },
     {
       id: "r2",
-      name: "Yangın dolabı bağlantısı ve basınç testi",
-      part: "Mekanik",
+      name: "Otopark ana hat kablo tavası geçişi",
+      part: "Tava",
       block: "C",
       floor: "B1",
       hasMaterial: "yok",
@@ -37,8 +51,8 @@
     },
     {
       id: "r3",
-      name: "Merdiven korkuluğu kaynak kontrolü",
-      part: "İnce İşler",
+      name: "Kat panosu besleme kablosu çekimi",
+      part: "Kablo",
       block: "D",
       floor: "Zemin",
       hasMaterial: "var",
@@ -200,7 +214,7 @@
     selectedPart = populateDropdown(
       filterPart,
       "Tüm Sistemler",
-      collectUniqueValues("part"),
+      collectUniqueValues("part", PRESET_PARTS),
       selectedPart
     );
     resetFiltersBtn.hidden = !hasAnyFilter();
@@ -412,9 +426,9 @@
       tdName.appendChild(buildTextInput(row, "name", "Eksik açıklaması yazın..."));
       tr.appendChild(tdName);
 
-      // 3. İlgili Kısım
+      // 3. İlgili Kısım / Sistem
       const tdPart = document.createElement("td");
-      tdPart.appendChild(buildTextInput(row, "part", "Örn: Elektrik", "partSuggestions"));
+      tdPart.appendChild(buildTextInput(row, "part", "Kablo, Tava, Montaj...", "partSuggestions"));
       tr.appendChild(tdPart);
 
       // 4. Blok
